@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skinlight — History &amp; Saved</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0A0B; --surface:#171314; --surface-2:#201A1C; --line:#332A2C;
+    --text:#F3EAE4; --muted:#9C8E8A; --plum:#4A2436; --amber:#E3A857; --amber-soft:#E3A85733;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+  .serif{font-family:'Fraunces',serif;} .mono{font-family:'JetBrains Mono',monospace; letter-spacing:0.06em;}
+  a{color:inherit; text-decoration:none;}
+  ::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--plum),var(--amber)); border-radius:6px; border:2px solid var(--bg);}
+
+  .btn{font-size:12.5px; font-weight:500; padding:9px 18px; border-radius:2px; cursor:pointer; border:1px solid transparent; transition:all .2s;}
+  .btn-primary{background:var(--amber); color:#1a1210;} .btn-primary:hover{background:#eebb78;}
+  .btn-ghost{background:transparent; border-color:var(--line); color:var(--muted);}
+  .btn-ghost:hover{border-color:var(--muted); color:var(--text);}
+
+  nav{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw; background:rgba(12,10,11,0.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  }
+  .logo{font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:500; letter-spacing:0.01em; transition:filter .3s ease;}
+  .logo:hover{ filter:drop-shadow(0 0 8px rgba(227,168,87,0.45)); }
+  .logo-skin{ color:#E4453A; font-weight:500; }
+  .logo-light{ color:#FFFFFF; font-style:italic; font-weight:400; }
+  .nav-right{display:flex; gap:12px; align-items:center;}
+  .avatar{width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--plum),var(--amber));}
+
+  .wrap{ max-width:1000px; margin:0 auto; padding:36px 5vw 60px; }
+  .wrap h1{ font-size:26px; font-weight:500; margin-bottom:6px; }
+
+  .tabs{ display:flex; gap:6px; margin:22px 0 26px; border-bottom:1px solid var(--line); }
+  .ttab{ padding:10px 18px; font-size:13.5px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; transition:all .15s; }
+  .ttab.active{ color:var(--amber); border-color:var(--amber); }
+  .tpanel{ display:none; } .tpanel.active{ display:block; }
+
+  .row{
+    display:flex; gap:16px; align-items:center; padding:14px; background:var(--surface);
+    border:1px solid var(--line); border-radius:3px; margin-bottom:10px;
+  }
+  .rthumb{
+    width:150px; aspect-ratio:16/9; border-radius:2px; flex-shrink:0; position:relative; overflow:hidden;
+    background:radial-gradient(circle at 30% 30%, var(--amber-soft), transparent 60%), linear-gradient(150deg, var(--surface-2), var(--plum) 140%);
+  }
+  .rthumb .prog{ position:absolute; bottom:0; left:0; height:3px; background:var(--amber); }
+  .rthumb .dur{ position:absolute; bottom:6px; right:6px; font-size:10px; background:rgba(0,0,0,0.7); padding:2px 5px; border-radius:2px; font-family:'JetBrains Mono',monospace; }
+  .rinfo{ flex:1; }
+  .rtitle{ font-size:14px; font-weight:500; }
+  .rmeta{ font-size:12px; color:var(--muted); margin-top:5px; }
+  .rmenu{ color:var(--muted); cursor:pointer; padding:8px; }
+  .rmenu:hover{ color:var(--text); }
+
+  .empty{ text-align:center; padding:60px 20px; color:var(--muted); font-size:13.5px; }
+
+  .clear-row{ display:flex; justify-content:flex-end; margin-bottom:16px; }
+
+  @media(max-width:640px){
+    .rthumb{ width:110px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo serif"><span class="logo-skin">Skin</span><span class="logo-light">light</span></a>
+  <div class="nav-right">
+    <a href="browse.html" class="btn btn-ghost">Browse</a>
+    <div class="avatar"></div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <h1 class="serif">Your library</h1>
+
+  <div class="tabs">
+    <div class="ttab active" data-tab="history">History</div>
+    <div class="ttab" data-tab="saved">Saved</div>
+    <div class="ttab" data-tab="following">Following</div>
+  </div>
+
+  <div class="tpanel active" id="panel-history">
+    <div class="clear-row"><span class="btn btn-ghost" onclick="alert('Placeholder — would clear watch history via backend API.')">Clear history</span></div>
+    <div id="historyList"></div>
+  </div>
+
+  <div class="tpanel" id="panel-saved">
+    <div id="savedList"></div>
+  </div>
+
+  <div class="tpanel" id="panel-following">
+    <div id="followList"></div>
+  </div>
+</div>
+
+<script>
+  const HISTORY = [
+    ["Midnight Chapter — Episode 4","Studio Nine","12:04","72%"],
+    ["After Hours","Ava R.","24:18","35%"],
+    ["Golden Hour","Rhea S.","15:37","100%"],
+    ["Off Script","Kade M.","06:22","18%"],
+  ];
+  const SAVED = [
+    ["The Loft: Season 1","Studio Nine","08:41"],
+    ["Slow Burn","M. Vale","31:02"],
+    ["The Getaway","Wren Studios","28:15"],
+  ];
+  const FOLLOWING = [
+    ["Studio Nine","148K members","24 titles"],
+    ["Ava R.","62K members","11 titles"],
+    ["Rhea S.","89K members","17 titles"],
+  ];
+
+  document.getElementById('historyList').innerHTML = HISTORY.map(([t,c,d,p]) => `
+    <a href="watch.html" class="row">
+      <div class="rthumb"><div class="dur">${d}</div><div class="prog" style="width:${p}"></div></div>
+      <div class="rinfo"><div class="rtitle">${t}</div><div class="rmeta">${c} · ${p} watched</div></div>
+      <div class="rmenu" onclick="event.preventDefault()">⋮</div>
+    </a>`).join('') || '<div class="empty">No watch history yet.</div>';
+
+  document.getElementById('savedList').innerHTML = SAVED.map(([t,c,d]) => `
+    <a href="watch.html" class="row">
+      <div class="rthumb"><div class="dur">${d}</div></div>
+      <div class="rinfo"><div class="rtitle">${t}</div><div class="rmeta">${c}</div></div>
+      <div class="rmenu" onclick="event.preventDefault()">⋮</div>
+    </a>`).join('') || '<div class="empty">Nothing saved yet.</div>';
+
+  document.getElementById('followList').innerHTML = FOLLOWING.map(([n,m,ti]) => `
+    <a href="creator.html" class="row">
+      <div class="rthumb" style="width:56px; aspect-ratio:1; border-radius:50%;"></div>
+      <div class="rinfo"><div class="rtitle">${n}</div><div class="rmeta">${m} · ${ti}</div></div>
+      <span class="btn btn-ghost" onclick="event.preventDefault()">Following</span>
+    </a>`).join('') || '<div class="empty">You aren\\'t following any creators yet.</div>';
+
+  document.querySelectorAll('.ttab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.ttab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tpanel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

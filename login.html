@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skinlight — Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0A0B; --surface:#171314; --surface-2:#201A1C; --line:#332A2C;
+    --text:#F3EAE4; --muted:#9C8E8A; --plum:#4A2436; --amber:#E3A857; --amber-soft:#E3A85733;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+    position:relative; overflow:hidden;
+  }
+  body::before{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 20% 20%, var(--amber-soft), transparent 45%),
+               radial-gradient(circle at 85% 80%, #4a243633, transparent 50%);
+    z-index:0;
+  }
+  .serif{font-family:'Fraunces',serif;} .mono{font-family:'JetBrains Mono',monospace; letter-spacing:0.06em;}
+
+  .card{
+    position:relative; z-index:1; width:100%; max-width:420px;
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    padding:44px 38px;
+  }
+  .brand{ text-align:center; margin-bottom:8px; font-family:'Cormorant Garamond',serif; font-size:19px; font-weight:500; letter-spacing:0.25em; color:var(--amber); }
+  .brand .logo-skin{ color:#E4453A; font-weight:500; }
+  .brand .logo-light{ color:#FFFFFF; font-style:italic; font-weight:400; }
+  .card h1{ text-align:center; font-size:26px; font-weight:500; margin-bottom:8px; }
+  .card .sub{ text-align:center; font-size:13px; color:var(--muted); margin-bottom:30px; }
+
+  .tabs{ display:flex; background:var(--surface-2); border-radius:2px; padding:4px; margin-bottom:26px; }
+  .tab{
+    flex:1; text-align:center; padding:9px; font-size:13px; color:var(--muted);
+    cursor:pointer; border-radius:2px; transition:all .2s;
+  }
+  .tab.active{ background:var(--amber); color:#1a1210; font-weight:500; }
+
+  .field{ margin-bottom:16px; }
+  .field label{ font-size:12px; color:var(--muted); display:block; margin-bottom:7px; }
+  .field input{
+    width:100%; background:var(--bg); border:1px solid var(--line); color:var(--text);
+    padding:12px 14px; border-radius:2px; font-size:14px; outline:none; transition:border-color .2s;
+  }
+  .field input:focus{ border-color:var(--amber); }
+
+  .row-between{ display:flex; justify-content:space-between; align-items:center; margin:4px 0 22px; font-size:12px; }
+  .row-between a{ color:var(--amber); text-decoration:none; }
+  .checkbox-row{ display:flex; align-items:flex-start; gap:8px; color:var(--muted); }
+  .checkbox-row input{ margin-top:2px; }
+
+  .btn-primary{
+    width:100%; background:var(--amber); color:#1a1210; border:none; padding:13px;
+    border-radius:2px; font-size:14px; font-weight:500; cursor:pointer; transition:background .2s;
+  }
+  .btn-primary:hover{ background:#eebb78; }
+
+  .divider{ display:flex; align-items:center; gap:12px; margin:26px 0; font-size:11px; color:#6b615d; }
+  .divider::before, .divider::after{ content:""; flex:1; height:1px; background:var(--line); }
+
+  .age-note{
+    margin-top:22px; font-size:11px; color:#6b615d; text-align:center; line-height:1.6;
+  }
+  .signup-only{ display:none; }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="brand"><span class="logo-skin">SKIN</span><span class="logo-light">LIGHT</span></div>
+    <h1 class="serif" id="heading">Welcome back</h1>
+    <div class="sub" id="subheading">Sign in to continue to your membership</div>
+
+    <div class="tabs">
+      <div class="tab active" data-mode="login">Sign in</div>
+      <div class="tab" data-mode="signup">Create account</div>
+    </div>
+
+    <form onsubmit="event.preventDefault(); alert('Placeholder form — connect to real auth/age-verification backend.');">
+      <div class="field signup-only">
+        <label>Full name</label>
+        <input type="text" placeholder="As per government ID" required>
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" placeholder="you@email.com" required>
+      </div>
+      <div class="field signup-only">
+        <label>Date of birth</label>
+        <input type="date" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" placeholder="••••••••" required>
+      </div>
+
+      <div class="row-between" id="loginExtras">
+        <div class="checkbox-row"><input type="checkbox" id="remember"><label for="remember">Remember me</label></div>
+        <a href="#">Forgot password?</a>
+      </div>
+
+      <div class="checkbox-row signup-only" style="margin-bottom:20px;">
+        <input type="checkbox" required>
+        <label>I confirm I am 18+ (or age of majority in my jurisdiction) and agree to the Terms &amp; Content Policy.</label>
+      </div>
+
+      <button type="submit" class="btn-primary" id="submitBtn">Sign in</button>
+    </form>
+
+    <div class="divider">OR</div>
+
+    <div class="age-note">
+      Identity/age verification via government ID is required to activate full membership access. This form is a design placeholder — no data is submitted.
+    </div>
+  </div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  const heading = document.getElementById('heading');
+  const subheading = document.getElementById('subheading');
+  const submitBtn = document.getElementById('submitBtn');
+  const signupFields = document.querySelectorAll('.signup-only');
+  const loginExtras = document.getElementById('loginExtras');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const mode = tab.dataset.mode;
+      if(mode === 'signup'){
+        heading.textContent = 'Create your account';
+        subheading.textContent = 'Join Skinlight — subscription-based membership';
+        submitBtn.textContent = 'Create account';
+        signupFields.forEach(f => f.style.display = 'block');
+        loginExtras.style.display = 'none';
+      } else {
+        heading.textContent = 'Welcome back';
+        subheading.textContent = 'Sign in to continue to your membership';
+        submitBtn.textContent = 'Sign in';
+        signupFields.forEach(f => f.style.display = 'none');
+        loginExtras.style.display = 'flex';
+      }
+    });
+  });
+</script>
+</body>
+</html>

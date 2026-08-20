@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><span class="logo-skin">Skin</span><span class="logo-light">light</span></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0C0A0B;
+    --surface: #171314;
+    --surface-2: #201A1C;
+    --line: #332A2C;
+    --text: #F3EAE4;
+    --muted: #9C8E8A;
+    --plum: #4A2436;
+    --amber: #E3A857;
+    --amber-soft: #E3A85733;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{ scroll-behavior:smooth; overflow-y:scroll; }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  /* themed scrollbar */
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background:var(--bg); }
+  ::-webkit-scrollbar-thumb{
+    background:linear-gradient(180deg, var(--plum), var(--amber));
+    border-radius:6px; border:2px solid var(--bg);
+  }
+  ::-webkit-scrollbar-thumb:hover{ background:var(--amber); }
+  html{ scrollbar-width:thin; scrollbar-color:var(--amber) var(--bg); }
+
+  /* scroll-reveal */
+  .reveal{
+    opacity:0; transform:translateY(28px);
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+
+  /* back-to-top */
+  #to-top{
+    position:fixed; right:26px; bottom:26px; z-index:15;
+    width:44px; height:44px; border-radius:50%;
+    background:var(--surface-2); border:1px solid var(--line);
+    color:var(--amber); font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; opacity:0; pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease, border-color .3s ease;
+  }
+  #to-top.show{ opacity:1; pointer-events:auto; }
+  #to-top:hover{ border-color:var(--amber); transform:translateY(-3px); }
+
+  /* scroll progress line under nav */
+  #progress{
+    position:sticky; top:0; z-index:21; height:2px; width:0%;
+    background:linear-gradient(90deg, var(--plum), var(--amber));
+    transition:width .1s linear;
+  }
+  .serif{font-family:'Fraunces',serif;}
+  .mono{font-family:'JetBrains Mono',monospace; letter-spacing:0.06em;}
+
+  /* ---------- Age Gate ---------- */
+  #gate{
+    position:fixed; inset:0; z-index:100;
+    background:radial-gradient(circle at 50% 30%, #1c1416 0%, #0a0809 75%);
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+  }
+  .gate-card{
+    max-width:440px; width:100%;
+    text-align:center;
+  }
+  .gate-mark{
+    font-size:14px; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--amber); margin-bottom:28px; opacity:0.9;
+  }
+  .gate-card h1{
+    font-size:clamp(32px,6vw,44px); font-weight:500; line-height:1.15;
+    margin-bottom:18px;
+  }
+  .gate-card p{
+    color:var(--muted); font-size:15px; line-height:1.6; margin-bottom:34px;
+  }
+  .gate-actions{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .btn{
+    font-family:'Inter',sans-serif; font-size:14px; font-weight:500;
+    padding:14px 30px; border-radius:2px; cursor:pointer;
+    border:1px solid transparent; transition:all .25s ease;
+  }
+  .btn-primary{
+    background:var(--amber); color:#1a1210;
+  }
+  .btn-primary:hover{background:#eebb78;}
+  .btn-ghost{
+    background:transparent; border-color:var(--line); color:var(--muted);
+  }
+  .btn-ghost:hover{border-color:var(--muted); color:var(--text);}
+  .gate-fine{
+    margin-top:26px; font-size:11px; color:#6b615d; line-height:1.6;
+  }
+
+  /* ---------- Site (hidden until verified) ---------- */
+  #site{display:none;}
+  #site.revealed{display:block;}
+
+  nav{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 5vw;
+    background:rgba(12,10,11,0.85); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{font-family:'Cormorant Garamond',serif; font-size:30px; font-weight:500; letter-spacing:0.01em; transition:filter .3s ease;}
+  .logo:hover{ filter:drop-shadow(0 0 8px rgba(227,168,87,0.45)); }
+  .logo-skin{ color:#E4453A; font-weight:500; }
+  .logo-light{ color:#FFFFFF; font-style:italic; font-weight:400; }
+  .navlinks{display:flex; gap:36px; font-size:13px; color:var(--muted);}
+  .navlinks a{color:var(--muted); text-decoration:none; transition:color .2s;}
+  .navlinks a:hover{color:var(--text);}
+  .nav-cta{display:flex; gap:14px; align-items:center;}
+  .nav-cta .btn{padding:10px 22px; font-size:13px;}
+
+  /* Signature glow line */
+  .glowline{
+    height:1px; width:100%;
+    background:linear-gradient(90deg, transparent, var(--plum) 20%, var(--amber) 50%, var(--plum) 80%, transparent);
+    background-size:200% 100%;
+    animation:sweep 8s linear infinite;
+    opacity:0.8;
+  }
+  @keyframes sweep{
+    0%{background-position:200% 0;}
+    100%{background-position:-200% 0;}
+  }
+
+  /* Hero */
+  .hero{
+    padding:110px 5vw 90px;
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px;
+    align-items:center;
+  }
+  .eyebrow{
+    font-size:12px; color:var(--amber); margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:clamp(40px,5.2vw,68px); font-weight:500; line-height:1.08;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 em{font-style:italic; color:var(--amber); font-weight:400;}
+  .hero p{
+    margin-top:26px; max-width:460px; color:var(--muted);
+    font-size:16px; line-height:1.7;
+  }
+  .hero-actions{margin-top:38px; display:flex; gap:16px; align-items:center;}
+  .hero-note{font-size:12px; color:#6b615d;}
+
+  .hero-visual{
+    position:relative; aspect-ratio:4/5; border-radius:2px;
+    background:
+      radial-gradient(circle at 30% 20%, var(--amber-soft), transparent 55%),
+      linear-gradient(160deg, var(--surface) 0%, var(--plum) 130%);
+    border:1px solid var(--line);
+    overflow:hidden;
+  }
+  .hero-visual::before{
+    content:"";
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(115deg, transparent 0 18px, rgba(255,255,255,0.02) 18px 19px);
+  }
+  .hero-visual .tag{
+    position:absolute; bottom:24px; left:24px;
+    font-size:11px; color:var(--muted);
+  }
+
+  section{padding:90px 5vw;}
+  .section-head{max-width:560px; margin-bottom:56px;}
+  .section-head .eyebrow{margin-bottom:14px;}
+  .section-head h2{font-size:clamp(28px,3.4vw,40px); font-weight:500;}
+  .section-head p{color:var(--muted); margin-top:16px; font-size:15px; line-height:1.7;}
+
+  /* Tiers */
+  .tiers{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line);
+  }
+  .tier{
+    background:var(--surface); padding:40px 32px;
+    display:flex; flex-direction:column;
+  }
+  .tier.featured{background:var(--surface-2); position:relative;}
+  .tier.featured::before{
+    content:"MOST CHOSEN"; position:absolute; top:0; right:0;
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em;
+    background:var(--amber); color:#1a1210; padding:5px 12px;
+  }
+  .tier-name{font-size:13px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted);}
+  .tier-price{margin-top:18px; font-family:'Fraunces',serif; font-size:40px; font-weight:500;}
+  .tier-price span{font-size:14px; color:var(--muted); font-family:'Inter',sans-serif;}
+  .tier-desc{margin-top:12px; font-size:13px; color:var(--muted); line-height:1.6;}
+  .tier-list{list-style:none; margin-top:26px; flex:1;}
+  .tier-list li{
+    font-size:13px; color:var(--text); padding:9px 0;
+    border-top:1px solid var(--line);
+    display:flex; gap:10px; align-items:baseline;
+  }
+  .tier-list li::before{content:"—"; color:var(--amber);}
+  .tier .btn{margin-top:28px; width:100%; text-align:center;}
+
+  /* Trust / compliance strip */
+  .trust{
+    background:var(--surface);
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .trust-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:40px;
+  }
+  .trust-item .mono{font-size:11px; color:var(--amber); display:block; margin-bottom:10px;}
+  .trust-item p{font-size:13px; color:var(--muted); line-height:1.6;}
+
+  footer{
+    padding:50px 5vw; display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:16px;
+    font-size:12px; color:#6b615d;
+  }
+  footer .navlinks{gap:24px;}
+  footer .navlinks a{font-size:12px;}
+
+  @media(max-width:860px){
+    .hero{grid-template-columns:1fr; padding-top:60px;}
+    .tiers{grid-template-columns:1fr;}
+    .trust-grid{grid-template-columns:1fr 1fr; row-gap:30px;}
+    .navlinks{display:none;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- AGE / CONSENT GATE -->
+  <div id="gate">
+    <div class="gate-card">
+      <div class="gate-mark mono">SKINLIGHT</div>
+      <h1 class="serif">Restricted access.<br>Confirm your age to continue.</h1>
+      <p>This site contains mature, adults-only subscription content. By entering, you confirm you are at least 18 years old (or the age of majority in your jurisdiction) and consent to viewing adult material.</p>
+      <div class="gate-actions">
+        <button class="btn btn-primary" onclick="enterSite()">I am 18+ — Enter</button>
+        <a href="https://www.google.com" class="btn btn-ghost" style="text-decoration:none; display:inline-flex; align-items:center;">Exit</a>
+      </div>
+      <div class="gate-fine">Identity/age verification is enforced at account signup. This gate is a placeholder — production build requires a real ID-verification provider.</div>
+    </div>
+  </div>
+
+  <!-- MAIN SITE -->
+  <div id="site">
+    <nav>
+      <div class="logo serif"><span class="logo-skin">Skin</span><span class="logo-light">light</span></div>
+      <div class="navlinks">
+        <a href="#membership">Membership</a>
+        <a href="#trust">Trust &amp; Safety</a>
+        <a href="#about">About</a>
+      </div>
+      <div class="nav-cta">
+        <a href="browse.html" class="btn btn-ghost" style="text-decoration:none;">Sign in</a>
+        <a href="browse.html" class="btn btn-primary" style="text-decoration:none;">Join</a>
+      </div>
+    </nav>
+    <div id="progress"></div>
+    <div class="glowline"></div>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow mono">MEMBERS-ONLY / SUBSCRIPTION</div>
+        <h1 class="serif">Where light finds <em>the frame.</em></h1>
+        <p>A members-only platform for adult creators and audiences — curated, subscription-first, built around consent, quality, and privacy. No free-for-all feed. No clutter. Just the work you chose to see.</p>
+        <div class="hero-actions">
+          <a href="#membership" class="btn btn-primary" style="text-decoration:none;">View membership</a>
+          <span class="hero-note">Cancel anytime · Billed privately</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="tag mono">PLACEHOLDER — NO LIVE MEDIA</div>
+      </div>
+    </section>
+
+    <section id="membership" class="reveal">
+      <div class="section-head">
+        <div class="eyebrow mono">MEMBERSHIP</div>
+        <h2 class="serif">Three ways in.</h2>
+        <p>Pricing shown is placeholder copy for design purposes. Final tiers, pricing, and currency to be confirmed by the platform owner before launch.</p>
+      </div>
+      <div class="tiers">
+        <div class="tier">
+          <div class="tier-name mono">Preview</div>
+          <div class="tier-price">₹0<span>/forever</span></div>
+          <div class="tier-desc">Browse teasers and previews. No full content access.</div>
+          <ul class="tier-list">
+            <li>Blurred previews</li>
+            <li>Creator profiles</li>
+            <li>Community guidelines access</li>
+          </ul>
+          <a href="browse.html" class="btn btn-ghost" style="text-decoration:none;">Start free</a>
+        </div>
+        <div class="tier featured">
+          <div class="tier-name mono">Signature</div>
+          <div class="tier-price">₹XXX<span>/month</span></div>
+          <div class="tier-desc">Full catalogue access, monthly billing, cancel anytime.</div>
+          <ul class="tier-list">
+            <li>Full content library</li>
+            <li>HD streaming</li>
+            <li>Priority support</li>
+            <li>Early access to new releases</li>
+          </ul>
+          <a href="browse.html" class="btn btn-primary" style="text-decoration:none;">Choose Signature</a>
+        </div>
+        <div class="tier">
+          <div class="tier-name mono">Annual</div>
+          <div class="tier-price">₹XXXX<span>/year</span></div>
+          <div class="tier-desc">Best value for long-term members.</div>
+          <ul class="tier-list">
+            <li>Everything in Signature</li>
+            <li>Two months free</li>
+            <li>Locked-in renewal price</li>
+          </ul>
+          <a href="browse.html" class="btn btn-ghost" style="text-decoration:none;">Choose Annual</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust reveal" id="trust">
+      <div class="section-head">
+        <div class="eyebrow mono">TRUST &amp; SAFETY</div>
+        <h2 class="serif">Built on verification, not vibes.</h2>
+      </div>
+      <div class="trust-grid">
+        <div class="trust-item">
+          <span class="mono">01 — AGE VERIFIED</span>
+          <p>Government-ID based verification at signup for every member and creator.</p>
+        </div>
+        <div class="trust-item">
+          <span class="mono">02 — MODERATED</span>
+          <p>Every upload passes automated screening and human review before publishing.</p>
+        </div>
+        <div class="trust-item">
+          <span class="mono">03 — PRIVATE BILLING</span>
+          <p>Discreet statement descriptors. Payment data never touches our servers directly.</p>
+        </div>
+        <div class="trust-item">
+          <span class="mono">04 — WATERMARKED</span>
+          <p>Per-member watermarking on video to protect creators from redistribution.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="logo serif" style="font-size:15px;"><span class="logo-skin">Skin</span><span class="logo-light">light</span></div>
+      <div class="navlinks">
+        <a href="#">Terms</a>
+        <a href="#">Privacy</a>
+        <a href="#">Content Policy</a>
+        <a href="#">DMCA</a>
+        <a href="#">2257 Records</a>
+      </div>
+      <div>© 2026 Skinlight. Adults only.</div>
+    </footer>
+  </div>
+
+  <div id="to-top" title="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+  function enterSite(){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('site').classList.add('revealed');
+    document.body.style.overflow = 'auto';
+    initScrollEnhancements();
+  }
+
+  function initScrollEnhancements(){
+    // scroll-triggered reveal
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if(en.isIntersecting){
+          en.target.classList.add('in-view');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+
+    // scroll progress + back-to-top
+    const progress = document.getElementById('progress');
+    const toTop = document.getElementById('to-top');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const scrolled = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      progress.style.width = scrolled + '%';
+      toTop.classList.toggle('show', h.scrollTop > 500);
+    }, { passive: true });
+  }
+</script>
+</body>
+</html>

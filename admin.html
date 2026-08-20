@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skinlight — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0A0B; --surface:#171314; --surface-2:#201A1C; --line:#332A2C;
+    --text:#F3EAE4; --muted:#9C8E8A; --plum:#4A2436; --amber:#E3A857; --amber-soft:#E3A85733;
+    --green:#7fbf7f; --red:#d98080;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+  .serif{font-family:'Fraunces',serif;} .mono{font-family:'JetBrains Mono',monospace; letter-spacing:0.06em;}
+  a{color:inherit; text-decoration:none;}
+  ::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--plum),var(--amber)); border-radius:6px; border:2px solid var(--bg);}
+
+  .btn{font-size:12.5px; font-weight:500; padding:8px 16px; border-radius:2px; cursor:pointer; border:1px solid transparent; transition:all .2s;}
+  .btn-approve{background:var(--green); color:#0e1f0e;} .btn-approve:hover{background:#93d693;}
+  .btn-reject{background:transparent; border-color:#5c2c2c; color:var(--red);} .btn-reject:hover{background:#2a1414;}
+  .btn-ghost{background:transparent; border-color:var(--line); color:var(--muted);}
+  .btn-ghost:hover{border-color:var(--muted); color:var(--text);}
+
+  nav{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw; background:rgba(12,10,11,0.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  }
+  .logo{font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:500; letter-spacing:0.01em; display:flex; align-items:center; gap:10px; transition:filter .3s ease;}
+  .logo:hover{ filter:drop-shadow(0 0 8px rgba(227,168,87,0.45)); }
+  .logo-skin{ color:#E4453A; font-weight:500; }
+  .logo-light{ color:#FFFFFF; font-style:italic; font-weight:400; }
+  .admin-tag{ font-size:10px; background:var(--amber); color:#1a1210; padding:3px 8px; border-radius:2px; font-family:'JetBrains Mono',monospace; }
+  .nav-right{display:flex; gap:12px; align-items:center;}
+  .avatar{width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--plum),var(--amber));}
+
+  .layout{ display:grid; grid-template-columns:210px 1fr; max-width:1300px; margin:0 auto; padding:30px 5vw; gap:36px; }
+  .side-label{ font-size:11px; color:var(--muted); margin:0 0 10px; letter-spacing:0.08em; }
+  .side-link{ display:flex; justify-content:space-between; padding:9px 10px; border-radius:3px; font-size:13.5px; color:var(--muted); cursor:pointer; transition:all .15s; }
+  .side-link:hover{ background:var(--surface); color:var(--text); }
+  .side-link.active{ background:var(--surface-2); color:var(--amber); }
+  .side-link .badge{ font-size:10.5px; background:var(--amber); color:#1a1210; padding:1px 7px; border-radius:10px; }
+
+  .stat-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px; }
+  .stat-card{ background:var(--surface); border:1px solid var(--line); border-radius:3px; padding:18px; }
+  .stat-num{ font-family:'Fraunces',serif; font-size:26px; }
+  .stat-label{ font-size:11.5px; color:var(--muted); margin-top:4px; }
+
+  section{ margin-bottom:36px; }
+  section h2{ font-size:16px; font-weight:500; margin-bottom:16px; }
+
+  .review-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    padding:18px 20px; margin-bottom:12px; display:grid; grid-template-columns:110px 1fr auto; gap:18px; align-items:center;
+  }
+  .rthumb{
+    aspect-ratio:16/9; border-radius:2px; position:relative; overflow:hidden;
+    background:radial-gradient(circle at 30% 30%, var(--amber-soft), transparent 60%), linear-gradient(150deg, var(--surface-2), var(--plum) 140%);
+  }
+  .rinfo .rtitle{ font-size:14px; font-weight:500; }
+  .rinfo .rmeta{ font-size:12px; color:var(--muted); margin-top:5px; display:flex; gap:12px; flex-wrap:wrap; }
+  .rinfo .rmeta span::before{ content:"· "; }
+  .rinfo .rmeta span:first-child::before{ content:""; }
+  .rinfo .rtags{ margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
+  .rtag{ font-size:10.5px; background:var(--surface-2); color:var(--amber); padding:3px 9px; border-radius:2px; }
+  .ractions{ display:flex; flex-direction:column; gap:8px; }
+
+  .user-table{ width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:3px; overflow:hidden; }
+  .user-table th{
+    text-align:left; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:var(--surface-2);
+  }
+  .user-table td{ padding:13px 16px; font-size:13px; border-bottom:1px solid var(--line); }
+  .user-table tr:last-child td{ border-bottom:none; }
+  .role-pill{ font-size:10.5px; padding:3px 10px; border-radius:12px; font-family:'JetBrains Mono',monospace; }
+  .role-pill.admin{ background:#3a2f1a; color:var(--amber); }
+  .role-pill.creator{ background:#1a2a3a; color:#7fb3d9; }
+  .role-pill.member{ background:var(--surface-2); color:var(--muted); }
+  .status-dot{ display:inline-flex; align-items:center; gap:6px; }
+  .status-dot::before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--green); }
+  .status-dot.suspended::before{ background:var(--red); }
+
+  @media(max-width:900px){
+    .layout{ grid-template-columns:1fr; }
+    .stat-row{ grid-template-columns:1fr 1fr; }
+    .review-card{ grid-template-columns:80px 1fr; }
+    .ractions{ grid-column:1/-1; flex-direction:row; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo serif"><span class="logo-skin">Skin</span><span class="logo-light">light</span> <span class="admin-tag">ADMIN</span></div>
+  <div class="nav-right">
+    <a href="browse.html" class="btn btn-ghost">View site</a>
+    <div class="avatar"></div>
+  </div>
+</nav>
+
+<div class="layout">
+  <aside>
+    <div class="side-label mono">MODERATE</div>
+    <div class="side-link active"><span>Review queue</span><span class="badge">3</span></div>
+    <div class="side-link"><span>Flagged content</span></div>
+    <div class="side-link"><span>Approved library</span></div>
+
+    <div class="side-label mono" style="margin-top:26px;">MANAGE</div>
+    <div class="side-link"><span>Users &amp; roles</span></div>
+    <div class="side-link"><span>Creators</span></div>
+    <div class="side-link"><span>Subscriptions</span></div>
+    <div class="side-link"><span>Payouts</span></div>
+
+    <div class="side-label mono" style="margin-top:26px;">SYSTEM</div>
+    <div class="side-link"><span>Compliance logs</span></div>
+    <div class="side-link"><span>Site settings</span></div>
+  </aside>
+
+  <div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Pending review</div></div>
+      <div class="stat-card"><div class="stat-num">482</div><div class="stat-label">Approved titles</div></div>
+      <div class="stat-card"><div class="stat-num">6,204</div><div class="stat-label">Active members</div></div>
+      <div class="stat-card"><div class="stat-num">128</div><div class="stat-label">Verified creators</div></div>
+    </div>
+
+    <section>
+      <h2 class="serif">Content review queue</h2>
+
+      <div class="review-card">
+        <div class="rthumb"></div>
+        <div class="rinfo">
+          <div class="rtitle">After Hours — Director's Cut</div>
+          <div class="rmeta"><span>Studio Nine</span><span>Submitted Jul 16, 2026</span><span>$180</span><span>24:18</span></div>
+          <div class="rtags"><span class="rtag">Drama</span><span class="rtag">Exclusive</span></div>
+        </div>
+        <div class="ractions">
+          <button class="btn btn-approve" onclick="review(this,'approved')">Approve</button>
+          <button class="btn btn-reject" onclick="review(this,'rejected')">Reject</button>
+          <button class="btn btn-ghost">Preview</button>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="rthumb"></div>
+        <div class="rinfo">
+          <div class="rtitle">Golden Hour — Episode 2</div>
+          <div class="rmeta"><span>Rhea S.</span><span>Submitted Jul 15, 2026</span><span>$150</span><span>15:37</span></div>
+          <div class="rtags"><span class="rtag">Romance</span><span class="rtag">Original series</span></div>
+        </div>
+        <div class="ractions">
+          <button class="btn btn-approve" onclick="review(this,'approved')">Approve</button>
+          <button class="btn btn-reject" onclick="review(this,'rejected')">Reject</button>
+          <button class="btn btn-ghost">Preview</button>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="rthumb"></div>
+        <div class="rinfo">
+          <div class="rtitle">Untitled Draft 03</div>
+          <div class="rmeta"><span>New creator</span><span>Submitted Jul 10, 2026</span><span>$150</span><span>06:22</span></div>
+          <div class="rtags"><span class="rtag">Solo</span></div>
+        </div>
+        <div class="ractions">
+          <button class="btn btn-approve" onclick="review(this,'approved')">Approve</button>
+          <button class="btn btn-reject" onclick="review(this,'rejected')">Reject</button>
+          <button class="btn btn-ghost">Preview</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="serif">Users &amp; roles</h2>
+      <table class="user-table">
+        <thead>
+          <tr><th>User</th><th>Role</th><th>Status</th><th>Joined</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>admin@skinlight.co</td>
+            <td><span class="role-pill admin">ADMIN</span></td>
+            <td><span class="status-dot">Active</span></td>
+            <td>Jan 2026</td>
+            <td><a href="#" class="btn btn-ghost">Manage</a></td>
+          </tr>
+          <tr>
+            <td>studio.nine@creator.co</td>
+            <td><span class="role-pill creator">CREATOR</span></td>
+            <td><span class="status-dot">Active</span></td>
+            <td>Feb 2026</td>
+            <td><a href="#" class="btn btn-ghost">Manage</a></td>
+          </tr>
+          <tr>
+            <td>rhea.s@creator.co</td>
+            <td><span class="role-pill creator">CREATOR</span></td>
+            <td><span class="status-dot">Active</span></td>
+            <td>Mar 2026</td>
+            <td><a href="#" class="btn btn-ghost">Manage</a></td>
+          </tr>
+          <tr>
+            <td>j.doe@member.co</td>
+            <td><span class="role-pill member">MEMBER</span></td>
+            <td><span class="status-dot suspended">Suspended</span></td>
+            <td>May 2026</td>
+            <td><a href="#" class="btn btn-ghost">Manage</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+
+<script>
+  function review(btn, decision){
+    const card = btn.closest('.review-card');
+    card.style.transition = 'opacity .3s ease, transform .3s ease';
+    card.style.opacity = '0';
+    card.style.transform = 'translateX(12px)';
+    setTimeout(() => {
+      card.remove();
+      alert('Marked as ' + decision.toUpperCase() + '. Placeholder action — connect to backend moderation API to persist this decision and notify the creator.');
+    }, 280);
+  }
+</script>
+</body>
+</html>

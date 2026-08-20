@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skinlight — Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.15/hls.min.js"></script>
+<style>
+  :root{
+    --bg:#0C0A0B; --surface:#171314; --surface-2:#201A1C; --line:#332A2C;
+    --text:#F3EAE4; --muted:#9C8E8A; --plum:#4A2436; --amber:#E3A857; --amber-soft:#E3A85733;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;}
+  .serif{font-family:'Fraunces',serif;} .mono{font-family:'JetBrains Mono',monospace; letter-spacing:0.06em;}
+  ::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--plum),var(--amber)); border-radius:6px; border:2px solid var(--bg);}
+  a{color:inherit; text-decoration:none;}
+  .btn{font-size:13px; font-weight:500; padding:10px 20px; border-radius:2px; cursor:pointer; border:1px solid transparent; transition:all .2s;}
+  .btn-primary{background:var(--amber); color:#1a1210;} .btn-primary:hover{background:#eebb78;}
+  .btn-ghost{background:transparent; border-color:var(--line); color:var(--muted);}
+  .btn-ghost:hover{border-color:var(--muted); color:var(--text);}
+
+  nav{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw; background:rgba(12,10,11,0.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  }
+  .logo{font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:500; letter-spacing:0.01em; transition:filter .3s ease;}
+  .logo:hover{ filter:drop-shadow(0 0 8px rgba(227,168,87,0.45)); }
+  .logo-skin{ color:#E4453A; font-weight:500; }
+  .logo-light{ color:#FFFFFF; font-style:italic; font-weight:400; }
+  .nav-right{display:flex; align-items:center; gap:12px;}
+  .avatar{width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--plum),var(--amber));}
+
+  .wrap{ display:grid; grid-template-columns:1fr 340px; gap:34px; padding:28px 5vw 60px; max-width:1400px; margin:0 auto; }
+
+  .player{
+    position:relative; aspect-ratio:16/9; border-radius:3px; overflow:hidden;
+    background:
+      radial-gradient(circle at 30% 30%, var(--amber-soft), transparent 60%),
+      linear-gradient(150deg, var(--surface-2), var(--plum) 140%);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .player::before{ content:""; position:absolute; inset:0; background:repeating-linear-gradient(120deg, transparent 0 18px, rgba(255,255,255,0.02) 18px 19px);}
+  .player .center-play{
+    width:66px; height:66px; border-radius:50%; background:rgba(227,168,87,0.92);
+    display:flex; align-items:center; justify-content:center; z-index:2; transition:transform .2s, opacity .2s;
+    position:relative;
+  }
+  .player .center-play.playing{ opacity:0; pointer-events:none; }
+  .player:hover .center-play{ transform:scale(1.08); }
+  .player .placeholder-tag{
+    position:absolute; top:14px; left:14px; font-size:10.5px; color:var(--amber);
+    background:rgba(10,8,9,0.7); padding:5px 10px; border-radius:2px; z-index:2;
+  }
+  .controls-bar{
+    position:absolute; left:0; right:0; bottom:0; padding:14px 16px;
+    background:linear-gradient(0deg, rgba(0,0,0,0.7), transparent);
+    display:flex; align-items:center; gap:12px; z-index:2;
+  }
+  .progress-track{ flex:1; height:3px; background:rgba(255,255,255,0.2); border-radius:2px; overflow:hidden; cursor:pointer; }
+  .progress-fill{ width:34%; height:100%; background:var(--amber); }
+  .time{ font-size:11px; color:var(--muted); font-family:'JetBrains Mono',monospace; }
+  .icon-btn{ width:18px; height:18px; opacity:0.85; cursor:pointer; flex-shrink:0; }
+  .skip-btn{ position:relative; width:20px; height:20px; display:flex; align-items:center; justify-content:center; }
+  .skip-label{ position:absolute; font-size:8px; font-family:'JetBrains Mono',monospace; color:white; top:6px; }
+
+  .quality-wrap{ position:relative; flex-shrink:0; }
+  .quality-btn{
+    font-size:11.5px; font-family:'JetBrains Mono',monospace; color:white; cursor:pointer;
+    padding:5px 9px; border:1px solid rgba(255,255,255,0.25); border-radius:2px; white-space:nowrap;
+    background:rgba(0,0,0,0.3);
+  }
+  .quality-btn:hover{ border-color:var(--amber); }
+  .quality-menu{
+    position:absolute; bottom:calc(100% + 8px); right:0; background:var(--surface-2);
+    border:1px solid var(--line); border-radius:2px; min-width:100px; display:none; overflow:hidden;
+    z-index:5;
+  }
+  .quality-menu.show{ display:block; }
+  .q-opt{ font-size:12px; padding:8px 14px; color:var(--muted); cursor:pointer; transition:background .15s; }
+  .q-opt:hover{ background:var(--surface); color:var(--text); }
+  .q-opt.active{ color:var(--amber); }
+
+  .download-note{
+    font-size:12px; color:var(--muted); margin-top:10px; padding:10px 14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:2px; display:none;
+  }
+  .download-note.show{ display:block; }
+
+  .title-row{ margin-top:20px; }
+  .title-row h1{ font-size:24px; font-weight:500; line-height:1.3; }
+  .meta-row{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; flex-wrap:wrap; gap:14px; }
+  .meta-left{ font-size:12.5px; color:var(--muted); display:flex; gap:14px; }
+  .action-row{ display:flex; gap:10px; }
+  .icon-action{
+    display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted);
+    border:1px solid var(--line); padding:8px 14px; border-radius:20px; cursor:pointer; transition:all .15s;
+  }
+  .icon-action:hover{ border-color:var(--amber); color:var(--amber); }
+
+  .creator-card{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:22px; padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:3px;
+  }
+  .creator-left{ display:flex; align-items:center; gap:12px; }
+  .creator-avatar{ width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,var(--plum),var(--amber)); }
+  .creator-name{ font-size:14px; font-weight:500; }
+  .creator-subs{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+
+  .desc{
+    margin-top:18px; padding:16px; background:var(--surface); border:1px solid var(--line);
+    border-radius:3px; font-size:13px; color:var(--muted); line-height:1.7;
+  }
+  .desc .tags{ margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .desc .tag{ font-size:11px; padding:5px 11px; background:var(--surface-2); border-radius:2px; color:var(--amber); }
+
+  .comments{ margin-top:30px; }
+  .comments h3{ font-size:15px; font-weight:500; margin-bottom:16px; }
+  .comment-input{
+    display:flex; gap:10px; margin-bottom:22px;
+  }
+  .comment-input input{
+    flex:1; background:var(--surface); border:1px solid var(--line); color:var(--text);
+    padding:10px 14px; border-radius:2px; font-size:13px; outline:none;
+  }
+  .comment-input input:focus{ border-color:var(--amber); }
+  .comment{ display:flex; gap:12px; margin-bottom:18px; }
+  .comment .mini-avatar{ width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--plum),var(--amber)); flex-shrink:0; }
+  .comment-name{ font-size:13px; font-weight:500; }
+  .comment-time{ font-size:11px; color:#6b615d; margin-left:8px; }
+  .comment-text{ font-size:13px; color:var(--muted); margin-top:4px; line-height:1.5; }
+
+  .sidebar h3{ font-size:14px; font-weight:500; margin-bottom:16px; }
+  .rel-card{ display:flex; gap:10px; margin-bottom:14px; cursor:pointer; }
+  .rel-thumb{
+    width:150px; aspect-ratio:16/9; border-radius:3px; flex-shrink:0; position:relative; overflow:hidden;
+    background:radial-gradient(circle at 30% 30%, var(--amber-soft), transparent 60%), linear-gradient(150deg, var(--surface-2), var(--plum) 140%);
+  }
+  .rel-thumb .dur{ position:absolute; bottom:5px; right:5px; font-size:10px; background:rgba(0,0,0,0.7); padding:2px 5px; border-radius:2px; font-family:'JetBrains Mono',monospace; }
+  .rel-info{ flex:1; }
+  .rel-title{ font-size:12.5px; font-weight:500; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .rel-meta{ font-size:11px; color:var(--muted); margin-top:5px; }
+
+  @media(max-width:960px){
+    .wrap{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo serif"><span class="logo-skin">Skin</span><span class="logo-light">light</span></a>
+  <div class="nav-right">
+    <a href="browse.html" class="btn btn-ghost">Browse</a>
+    <a href="#" class="btn btn-primary">Upgrade</a>
+    <div class="avatar"></div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div>
+    <div class="player" id="player">
+      <video id="videoEl" playsinline style="width:100%; height:100%; object-fit:cover; position:absolute; inset:0; z-index:0; display:none;"></video>
+      <div class="placeholder-tag mono" id="streamTag">DEMO STREAM — TEST ASSET, NOT FINAL CONTENT</div>
+      <div class="center-play" id="centerPlay">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#1a1210"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div class="controls-bar">
+        <svg class="icon-btn" id="playPauseIcon" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M8 5v14l11-7z"/></svg>
+        <div class="icon-btn skip-btn" id="skipBack" title="Back 10s">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+          <span class="skip-label">10</span>
+        </div>
+        <span class="time" id="curTime">00:00</span>
+        <div class="progress-track" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="time" id="durTime">00:00</span>
+        <div class="icon-btn skip-btn" id="skipFwd" title="Forward 10s">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 11-2.13-9.36L23 10"/></svg>
+          <span class="skip-label">10</span>
+        </div>
+
+        <div class="quality-wrap">
+          <div class="quality-btn" id="qualityBtn">1080p ▾</div>
+          <div class="quality-menu" id="qualityMenu">
+            <div class="q-opt active" data-level="-1">Auto</div>
+          </div>
+        </div>
+
+        <div class="icon-btn" id="downloadBtn" title="Download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="download-note" id="downloadNote"></div>
+
+    <div class="title-row">
+      <h1 class="serif">Midnight Chapter — Episode 4</h1>
+      <div class="meta-row">
+        <div class="meta-left">
+          <span>842K views</span>
+          <span>·</span>
+          <span>Uploaded 3 days ago</span>
+        </div>
+        <div class="action-row">
+          <div class="icon-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76"/></svg>
+            24K
+          </div>
+          <div class="icon-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+            Save
+          </div>
+          <div class="icon-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+            Share
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="creator-card">
+      <div class="creator-left">
+        <div class="creator-avatar"></div>
+        <div>
+          <div class="creator-name">Studio Nine</div>
+          <div class="creator-subs">148K members</div>
+        </div>
+      </div>
+      <a href="#" class="btn btn-primary">Follow</a>
+    </div>
+
+    <div class="desc">
+      Placeholder synopsis text describing the series/episode context, tone, and content advisory — to be replaced with real, creator-submitted descriptions before launch.
+      <div class="tags">
+        <span class="tag">Drama</span>
+        <span class="tag">Original series</span>
+        <span class="tag">Exclusive</span>
+      </div>
+    </div>
+
+    <div class="comments">
+      <h3>Comments <span style="color:var(--muted); font-weight:400;">(128)</span></h3>
+      <div class="comment-input">
+        <div class="mini-avatar"></div>
+        <input type="text" placeholder="Add a comment…">
+      </div>
+      <div class="comment">
+        <div class="mini-avatar"></div>
+        <div>
+          <span class="comment-name">R. Vale</span><span class="comment-time">2h ago</span>
+          <div class="comment-text">Placeholder comment text for layout preview.</div>
+        </div>
+      </div>
+      <div class="comment">
+        <div class="mini-avatar"></div>
+        <div>
+          <span class="comment-name">A. Marsh</span><span class="comment-time">6h ago</span>
+          <div class="comment-text">Another placeholder comment for layout preview.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <h3>Up next</h3>
+    <div id="relList"></div>
+  </aside>
+</div>
+
+<script>
+  const REL = [
+    ["After Hours","Ava R.","24:18","310K"],
+    ["The Loft: Season 1","Studio Nine","08:41","1.2M"],
+    ["Slow Burn","M. Vale","31:02","98K"],
+    ["Golden Hour","Rhea S.","15:37","540K"],
+    ["Off Script","Kade M.","06:22","76K"],
+    ["The Getaway","Wren Studios","28:15","221K"],
+  ];
+  document.getElementById('relList').innerHTML = REL.map(([t,c,d,v]) => `
+    <div class="rel-card">
+      <div class="rel-thumb"><div class="dur">${d}</div></div>
+      <div class="rel-info">
+        <div class="rel-title">${t}</div>
+        <div class="rel-meta">${c} · ${v} views</div>
+      </div>
+    </div>
+  `).join('');
+
+  // ---- Real video player wiring (hls.js) ----
+  // DEMO ASSET: this is a public HLS test stream (non-explicit) used only to prove the
+  // integration works end-to-end. In production, replace DEMO_STREAM_URL with a
+  // per-user SIGNED URL issued by your backend (e.g. GET /content/:id/playback-url),
+  // which points at your real CDN-hosted, transcoded, geo/token-restricted stream.
+  const DEMO_STREAM_URL = "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8";
+
+  const video = document.getElementById('videoEl');
+  const player = document.getElementById('player');
+  const centerPlay = document.getElementById('centerPlay');
+  const streamTag = document.getElementById('streamTag');
+  const progressTrack = document.getElementById('progressTrack');
+  const progressFill = document.getElementById('progressFill');
+  const curTimeEl = document.getElementById('curTime');
+  const durTimeEl = document.getElementById('durTime');
+  const skipBack = document.getElementById('skipBack');
+  const skipFwd = document.getElementById('skipFwd');
+  const qualityBtn = document.getElementById('qualityBtn');
+  const qualityMenu = document.getElementById('qualityMenu');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const downloadNote = document.getElementById('downloadNote');
+  let hlsInstance = null;
+
+  function fmtTime(s){
+    if(!isFinite(s)) return '00:00';
+    const m = Math.floor(s/60), sec = Math.floor(s%60);
+    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  }
+
+  function setupPlayer(){
+    if(Hls.isSupported()){
+      hlsInstance = new Hls();
+      hlsInstance.loadSource(DEMO_STREAM_URL);
+      hlsInstance.attachMedia(video);
+      hlsInstance.on(Hls.Events.ERROR, (evt, data) => {
+        if(data.fatal){ streamTag.textContent = 'STREAM ERROR — check console / network'; }
+      });
+      hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+        buildQualityMenu(hlsInstance.levels);
+      });
+      hlsInstance.on(Hls.Events.LEVEL_SWITCHED, (evt, data) => {
+        const lvl = hlsInstance.levels[data.level];
+        if(lvl) qualityBtn.textContent = (lvl.height ? lvl.height + 'p' : 'Auto') + ' ▾';
+      });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      // native HLS support (Safari) — no per-level switching available via JS here
+      video.src = DEMO_STREAM_URL;
+      qualityBtn.textContent = 'Auto ▾';
+    } else {
+      streamTag.textContent = 'HLS not supported in this browser';
+      return;
+    }
+    video.style.display = 'block';
+  }
+  setupPlayer();
+
+  function togglePlay(){
+    if(video.paused){ video.play(); } else { video.pause(); }
+  }
+  centerPlay.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
+  player.addEventListener('click', (e) => {
+    if(e.target === progressTrack || progressTrack.contains(e.target)) return;
+    togglePlay();
+  });
+
+  video.addEventListener('play', () => { centerPlay.classList.add('playing'); });
+  video.addEventListener('pause', () => { centerPlay.classList.remove('playing'); });
+  video.addEventListener('loadedmetadata', () => { durTimeEl.textContent = fmtTime(video.duration); });
+  video.addEventListener('timeupdate', () => {
+    curTimeEl.textContent = fmtTime(video.currentTime);
+    if(video.duration){ progressFill.style.width = (video.currentTime/video.duration*100) + '%'; }
+  });
+
+  progressTrack.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rect = progressTrack.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    if(video.duration){ video.currentTime = pct * video.duration; }
+  });
+
+  // ---- Skip back / forward 10s ----
+  skipBack.addEventListener('click', (e) => {
+    e.stopPropagation();
+    video.currentTime = Math.max(0, video.currentTime - 10);
+  });
+  skipFwd.addEventListener('click', (e) => {
+    e.stopPropagation();
+    video.currentTime = Math.min(video.duration || video.currentTime + 10, video.currentTime + 10);
+  });
+
+  // ---- Quality selector (wired to real hls.js levels) ----
+  function buildQualityMenu(levels){
+    let html = `<div class="q-opt active" data-level="-1">Auto</div>`;
+    levels
+      .map((lvl, i) => ({ i, height: lvl.height }))
+      .sort((a,b) => b.height - a.height)
+      .forEach(l => {
+        html += `<div class="q-opt" data-level="${l.i}">${l.height}p</div>`;
+      });
+    qualityMenu.innerHTML = html;
+    qualityMenu.querySelectorAll('.q-opt').forEach(opt => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        qualityMenu.querySelectorAll('.q-opt').forEach(o => o.classList.remove('active'));
+        opt.classList.add('active');
+        const level = parseInt(opt.dataset.level);
+        if(hlsInstance){ hlsInstance.currentLevel = level; }
+        qualityBtn.textContent = (opt.textContent) + ' ▾';
+        qualityMenu.classList.remove('show');
+      });
+    });
+  }
+  qualityBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    qualityMenu.classList.toggle('show');
+  });
+  document.addEventListener('click', () => qualityMenu.classList.remove('show'));
+
+  // ---- Download ----
+  // Real implementation: backend should issue a time-limited, per-user-watermarked
+  // download URL (only for content the creator has enabled downloads on), e.g.
+  // GET /content/:id/download-url — then trigger a normal <a download> click.
+  downloadBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    downloadNote.classList.add('show');
+    downloadNote.innerHTML = `
+      <strong style="color:var(--text)">Download unavailable in this demo.</strong>
+      In production this button calls a backend endpoint that issues a signed,
+      per-user watermarked download link — gated by subscription status and the
+      creator's download permission for this title.
+    `;
+  });
+</script>
+</body>
+</html>

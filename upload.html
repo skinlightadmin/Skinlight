@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skinlight — Upload</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0A0B; --surface:#171314; --surface-2:#201A1C; --line:#332A2C;
+    --text:#F3EAE4; --muted:#9C8E8A; --plum:#4A2436; --amber:#E3A857; --amber-soft:#E3A85733;
+    --green:#7fbf7f; --red:#d98080;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+  .serif{font-family:'Fraunces',serif;} .mono{font-family:'JetBrains Mono',monospace; letter-spacing:0.06em;}
+  a{color:inherit; text-decoration:none;}
+  ::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--plum),var(--amber)); border-radius:6px; border:2px solid var(--bg);}
+
+  .btn{font-size:13px; font-weight:500; padding:11px 22px; border-radius:2px; cursor:pointer; border:1px solid transparent; transition:all .2s;}
+  .btn-primary{background:var(--amber); color:#1a1210;} .btn-primary:hover{background:#eebb78;}
+  .btn-primary:disabled{background:#4a4038; color:#8a8078; cursor:not-allowed;}
+  .btn-ghost{background:transparent; border-color:var(--line); color:var(--muted);}
+  .btn-ghost:hover{border-color:var(--muted); color:var(--text);}
+
+  nav{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw; background:rgba(12,10,11,0.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  }
+  .logo{font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:500; letter-spacing:0.01em; transition:filter .3s ease;}
+  .logo:hover{ filter:drop-shadow(0 0 8px rgba(227,168,87,0.45)); }
+  .logo-skin{ color:#E4453A; font-weight:500; }
+  .logo-light{ color:#FFFFFF; font-style:italic; font-weight:400; }
+  .nav-right{display:flex; gap:12px; align-items:center;}
+  .avatar{width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--plum),var(--amber));}
+
+  .wrap{ max-width:760px; margin:0 auto; padding:40px 5vw 70px; }
+  .wrap h1{ font-size:26px; font-weight:500; }
+  .wrap .lede{ color:var(--muted); font-size:13.5px; margin-top:8px; margin-bottom:30px; line-height:1.6; }
+
+  .status-note{
+    display:flex; gap:12px; align-items:flex-start;
+    background:var(--surface); border:1px solid var(--line); border-radius:3px;
+    padding:16px 18px; margin-bottom:30px; font-size:12.5px; color:var(--muted); line-height:1.6;
+  }
+  .status-note svg{ flex-shrink:0; margin-top:1px; color:var(--amber); }
+
+  .dropzone{
+    border:1.5px dashed var(--line); border-radius:3px; padding:44px 20px;
+    text-align:center; cursor:pointer; transition:border-color .2s, background .2s;
+    margin-bottom:28px;
+  }
+  .dropzone:hover, .dropzone.drag{ border-color:var(--amber); background:var(--amber-soft); }
+  .dropzone svg{ color:var(--amber); margin-bottom:12px; }
+  .dropzone .main{ font-size:14px; }
+  .dropzone .sub{ font-size:12px; color:var(--muted); margin-top:6px; }
+  .file-chip{
+    display:none; align-items:center; justify-content:space-between;
+    background:var(--surface); border:1px solid var(--line); border-radius:2px;
+    padding:12px 16px; margin-bottom:28px; font-size:13px;
+  }
+  .file-chip .remove{ color:var(--red); cursor:pointer; font-size:12px; }
+
+  .field{ margin-bottom:20px; }
+  .field label{ font-size:12.5px; color:var(--muted); display:block; margin-bottom:8px; }
+  .field .hint{ font-size:11px; color:#6b615d; margin-top:6px; }
+  .field input, .field textarea, .field select{
+    width:100%; background:var(--surface); border:1px solid var(--line); color:var(--text);
+    padding:12px 14px; border-radius:2px; font-size:14px; outline:none; font-family:'Inter',sans-serif;
+  }
+  .field input:focus, .field textarea:focus{ border-color:var(--amber); }
+  .field textarea{ resize:vertical; min-height:90px; }
+
+  .price-field{ position:relative; }
+  .price-field .prefix{
+    position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--amber); font-weight:600; font-size:14px;
+  }
+  .price-field input{ padding-left:30px; }
+  .price-error{ color:var(--red); font-size:11.5px; margin-top:6px; display:none; }
+
+  .tags-input{
+    display:flex; flex-wrap:wrap; gap:8px; padding:10px; background:var(--surface);
+    border:1px solid var(--line); border-radius:2px; min-height:48px; align-items:center;
+  }
+  .tags-input input{ border:none; background:transparent; flex:1; min-width:120px; padding:6px; font-size:13px; }
+  .tags-input input:focus{ outline:none; }
+  .tag-chip{
+    display:flex; align-items:center; gap:6px; background:var(--surface-2); color:var(--amber);
+    font-size:12px; padding:6px 10px; border-radius:20px;
+  }
+  .tag-chip .x{ cursor:pointer; opacity:0.7; }
+  .tag-chip .x:hover{ opacity:1; }
+
+  .field-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+  .submit-row{ display:flex; justify-content:space-between; align-items:center; margin-top:30px; }
+  .submit-note{ font-size:11.5px; color:#6b615d; max-width:340px; }
+
+  .queue{ margin-top:50px; }
+  .queue h2{ font-size:16px; font-weight:500; margin-bottom:16px; }
+  .qrow{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:2px; margin-bottom:10px;
+  }
+  .qrow .qname{ font-size:13px; }
+  .qrow .qmeta{ font-size:11.5px; color:var(--muted); margin-top:3px; }
+  .status-pill{ font-size:11px; padding:4px 11px; border-radius:20px; font-family:'JetBrains Mono',monospace; }
+  .status-pill.pending{ background:#3a2f1a; color:var(--amber); }
+  .status-pill.approved{ background:#1a3a24; color:var(--green); }
+  .status-pill.rejected{ background:#3a1a1a; color:var(--red); }
+
+  @media(max-width:600px){ .field-grid{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo serif"><span class="logo-skin">Skin</span><span class="logo-light">light</span></a>
+  <div class="nav-right">
+    <a href="browse.html" class="btn btn-ghost">Browse</a>
+    <a href="admin.html" class="btn btn-ghost">Admin</a>
+    <div class="avatar"></div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <h1 class="serif">Upload content</h1>
+  <div class="lede">Submit a new title for review. Nothing goes live until an admin approves it.</div>
+
+  <div class="status-note">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <div>Every upload enters a <strong style="color:var(--text)">pending review</strong> queue. Only admins can approve a submission for publishing — creators cannot self-publish. You'll be notified once it's approved, rejected, or flagged for changes.</div>
+  </div>
+
+  <form id="uploadForm" onsubmit="return handleSubmit(event)">
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+      <input type="file" id="fileInput" accept="video/*" style="display:none;" onchange="onFileSelect(this.files)">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <div class="main">Click to select a video file, or drag it here</div>
+      <div class="sub">MP4/MOV up to 4GB · Placeholder uploader — no file is actually transmitted in this demo</div>
+    </div>
+    <div class="file-chip" id="fileChip">
+      <span id="fileName"></span>
+      <span class="remove" onclick="clearFile(event)">Remove</span>
+    </div>
+    <video id="localPreview" controls style="display:none; width:100%; border-radius:3px; margin-bottom:28px; background:#000;"></video>
+
+    <div class="field">
+      <label>Title</label>
+      <input type="text" placeholder="e.g. Midnight Chapter — Episode 5" required>
+    </div>
+
+    <div class="field">
+      <label>Description</label>
+      <textarea placeholder="Short synopsis for viewers..." required></textarea>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label>Category</label>
+        <select required>
+          <option value="">Select category</option>
+          <option>Web-series</option>
+          <option>Shorts</option>
+          <option>Originals</option>
+          <option>Live recording</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Price (single-video purchase)</label>
+        <div class="price-field">
+          <span class="prefix">$</span>
+          <input type="number" id="priceInput" placeholder="150" min="150" step="1" oninput="validatePrice()" required>
+        </div>
+        <div class="hint">Minimum price: $150 USD per single video. This is separate from subscription/membership access.</div>
+        <div class="price-error" id="priceError">Price must be at least $150.</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Tags</label>
+      <div class="tags-input" id="tagsInput">
+        <input type="text" id="tagField" placeholder="Type a tag and press Enter…" onkeydown="handleTagKey(event)">
+      </div>
+      <div class="hint">Tags help viewers find your content in search and category browsing.</div>
+    </div>
+
+    <div class="submit-row">
+      <div class="submit-note">By submitting, you confirm you own the rights to this content and all persons depicted are 18+ with documented consent on file.</div>
+      <button type="submit" class="btn btn-primary">Submit for review</button>
+    </div>
+  </form>
+
+  <div class="queue">
+    <h2 class="serif">Your submissions</h2>
+    <div class="qrow">
+      <div><div class="qname">Midnight Chapter — Episode 4</div><div class="qmeta">Submitted Jul 14, 2026 · $220</div></div>
+      <div class="status-pill approved">APPROVED</div>
+    </div>
+    <div class="qrow">
+      <div><div class="qname">After Hours — Director's Cut</div><div class="qmeta">Submitted Jul 16, 2026 · $180</div></div>
+      <div class="status-pill pending">PENDING REVIEW</div>
+    </div>
+    <div class="qrow">
+      <div><div class="qname">Untitled Draft 03</div><div class="qmeta">Submitted Jul 10, 2026 · $150</div></div>
+      <div class="status-pill rejected">REJECTED — missing consent docs</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let tags = [];
+
+  let currentObjectUrl = null;
+
+  function onFileSelect(files){
+    if(!files.length) return;
+    const file = files[0];
+    document.getElementById('fileName').textContent = file.name + ' — ' + (file.size/1024/1024).toFixed(1) + ' MB';
+    document.getElementById('fileChip').style.display = 'flex';
+    document.getElementById('dropzone').style.display = 'none';
+
+    // Local, client-side-only preview so you can see the actual file play back
+    // before any backend/upload API exists. This does NOT upload anything anywhere —
+    // it just reads the file from disk into a temporary in-browser blob URL.
+    if(currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = URL.createObjectURL(file);
+    const previewEl = document.getElementById('localPreview');
+    previewEl.src = currentObjectUrl;
+    previewEl.style.display = 'block';
+  }
+  function clearFile(e){
+    e.stopPropagation();
+    document.getElementById('fileInput').value = '';
+    document.getElementById('fileChip').style.display = 'none';
+    document.getElementById('dropzone').style.display = 'block';
+    const previewEl = document.getElementById('localPreview');
+    previewEl.pause();
+    previewEl.style.display = 'none';
+    previewEl.removeAttribute('src');
+    if(currentObjectUrl){ URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
+  }
+
+  function validatePrice(){
+    const val = parseFloat(document.getElementById('priceInput').value || 0);
+    const err = document.getElementById('priceError');
+    if(val > 0 && val < 150){
+      err.style.display = 'block';
+      return false;
+    }
+    err.style.display = 'none';
+    return true;
+  }
+
+  function handleTagKey(e){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      const field = document.getElementById('tagField');
+      const val = field.value.trim();
+      if(val && !tags.includes(val)){
+        tags.push(val);
+        renderTags();
+      }
+      field.value = '';
+    }
+  }
+  function renderTags(){
+    const container = document.getElementById('tagsInput');
+    const field = document.getElementById('tagField');
+    container.querySelectorAll('.tag-chip').forEach(el => el.remove());
+    tags.forEach((t, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'tag-chip';
+      chip.innerHTML = `${t} <span class="x" onclick="removeTag(${i})">✕</span>`;
+      container.insertBefore(chip, field);
+    });
+  }
+  function removeTag(i){ tags.splice(i,1); renderTags(); }
+
+  function handleSubmit(e){
+    e.preventDefault();
+    if(!validatePrice() || parseFloat(document.getElementById('priceInput').value) < 150){
+      alert('Price must be at least $150 before you can submit.');
+      return false;
+    }
+    alert('Submitted for admin review. Status: PENDING — this is a placeholder flow; connect to a real backend + moderation queue before launch.');
+    return false;
+  }
+
+  // drag styling
+  const dz = document.getElementById('dropzone');
+  ['dragover','dragleave','drop'].forEach(evt => {
+    dz.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dz.classList.toggle('drag', evt === 'dragover');
+      if(evt === 'drop' && e.dataTransfer.files.length){ onFileSelect(e.dataTransfer.files); }
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skinlight — Studio Nine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0C0A0B; --surface:#171314; --surface-2:#201A1C; --line:#332A2C;
+    --text:#F3EAE4; --muted:#9C8E8A; --plum:#4A2436; --amber:#E3A857; --amber-soft:#E3A85733;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; }
+  .serif{font-family:'Fraunces',serif;} .mono{font-family:'JetBrains Mono',monospace; letter-spacing:0.06em;}
+  a{color:inherit; text-decoration:none;}
+  ::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--plum),var(--amber)); border-radius:6px; border:2px solid var(--bg);}
+
+  .btn{font-size:13px; font-weight:500; padding:10px 22px; border-radius:2px; cursor:pointer; border:1px solid transparent; transition:all .2s;}
+  .btn-primary{background:var(--amber); color:#1a1210;} .btn-primary:hover{background:#eebb78;}
+  .btn-ghost{background:transparent; border-color:var(--line); color:var(--muted);}
+  .btn-ghost:hover{border-color:var(--muted); color:var(--text);}
+
+  nav{
+    position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between;
+    padding:16px 5vw; background:rgba(12,10,11,0.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+  }
+  .logo{font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:500; letter-spacing:0.01em; transition:filter .3s ease;}
+  .logo:hover{ filter:drop-shadow(0 0 8px rgba(227,168,87,0.45)); }
+  .logo-skin{ color:#E4453A; font-weight:500; }
+  .logo-light{ color:#FFFFFF; font-style:italic; font-weight:400; }
+  .nav-right{display:flex; gap:12px; align-items:center;}
+  .avatar{width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--plum),var(--amber));}
+
+  .banner{
+    height:180px; position:relative;
+    background:radial-gradient(circle at 25% 30%, var(--amber-soft), transparent 55%), linear-gradient(150deg, var(--surface-2), var(--plum) 150%);
+    border-bottom:1px solid var(--line);
+  }
+  .banner::before{ content:""; position:absolute; inset:0; background:repeating-linear-gradient(120deg, transparent 0 18px, rgba(255,255,255,0.02) 18px 19px); }
+
+  .profile-head{ max-width:1000px; margin:0 auto; padding:0 5vw; position:relative; }
+  .p-avatar{
+    width:96px; height:96px; border-radius:50%; background:linear-gradient(135deg,var(--plum),var(--amber));
+    border:4px solid var(--bg); margin-top:-48px; position:relative; z-index:2;
+  }
+  .p-info{ display:flex; justify-content:space-between; align-items:flex-end; margin-top:14px; flex-wrap:wrap; gap:16px; }
+  .p-name{ font-size:24px; font-weight:500; display:flex; align-items:center; gap:8px; }
+  .verified{ color:var(--amber); }
+  .p-meta{ font-size:12.5px; color:var(--muted); margin-top:6px; display:flex; gap:14px; }
+  .p-actions{ display:flex; gap:10px; }
+
+  .p-stats{ display:flex; gap:32px; margin-top:22px; padding-bottom:22px; border-bottom:1px solid var(--line); }
+  .p-stat .num{ font-family:'Fraunces',serif; font-size:20px; }
+  .p-stat .label{ font-size:11.5px; color:var(--muted); margin-top:2px; }
+
+  .p-bio{ max-width:640px; font-size:13.5px; color:var(--muted); line-height:1.7; margin:20px 0 6px; }
+  .p-tags{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:28px; }
+  .p-tag{ font-size:11px; background:var(--surface); border:1px solid var(--line); color:var(--amber); padding:5px 12px; border-radius:2px; }
+
+  .section-tabs{ display:flex; gap:6px; margin-bottom:20px; border-bottom:1px solid var(--line); }
+  .stab{ padding:10px 16px; font-size:13px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .stab.active{ color:var(--amber); border-color:var(--amber); }
+
+  .wrap{ max-width:1000px; margin:0 auto; padding:0 5vw 60px; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:18px; }
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:3px; overflow:hidden; cursor:pointer;
+    transition:transform .2s ease;
+  }
+  .card:hover{ transform:translateY(-4px); }
+  .thumb{
+    aspect-ratio:16/9; position:relative;
+    background:radial-gradient(circle at 25% 25%, var(--amber-soft), transparent 60%), linear-gradient(150deg, var(--surface-2), var(--plum) 140%);
+  }
+  .thumb .dur{ position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.75); font-size:11px; padding:3px 7px; border-radius:2px; font-family:'JetBrains Mono',monospace; }
+  .card-body{ padding:12px 14px; }
+  .card-title{ font-size:13px; font-weight:500; }
+  .card-meta{ font-size:11.5px; color:var(--muted); margin-top:5px; }
+
+  @media(max-width:640px){ .p-stats{ gap:20px; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo serif"><span class="logo-skin">Skin</span><span class="logo-light">light</span></a>
+  <div class="nav-right">
+    <a href="browse.html" class="btn btn-ghost">Browse</a>
+    <div class="avatar"></div>
+  </div>
+</nav>
+
+<div class="banner"></div>
+
+<div class="profile-head">
+  <div class="p-avatar"></div>
+  <div class="p-info">
+    <div>
+      <div class="p-name">Studio Nine
+        <svg class="verified" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.2 3.2-.5 1 3.1 3.1 1-.5 3.2L23.4 13l-2.2 2.4.5 3.2-3.1 1-1 3.1-3.2-.5L12 24l-2.4-2.2-3.2.5-1-3.1-3.1-1 .5-3.2L.6 13l2.2-2.4-.5-3.2 3.1-1 1-3.1 3.2.5z" opacity="0"/><circle cx="12" cy="12" r="10"/></svg>
+      </div>
+      <div class="p-meta"><span>Joined Feb 2026</span><span>·</span><span>Original series &amp; exclusives</span></div>
+    </div>
+    <div class="p-actions">
+      <a href="#" class="btn btn-primary">Follow</a>
+      <a href="#" class="btn btn-ghost">Message</a>
+    </div>
+  </div>
+
+  <div class="p-stats">
+    <div class="p-stat"><div class="num">148K</div><div class="label">Members</div></div>
+    <div class="p-stat"><div class="num">24</div><div class="label">Titles</div></div>
+    <div class="p-stat"><div class="num">4.2M</div><div class="label">Total views</div></div>
+  </div>
+
+  <div class="p-bio">Placeholder creator bio — a short description of the studio's style, upload schedule, and what members can expect. Replace with real, creator-submitted profile copy before launch.</div>
+  <div class="p-tags">
+    <span class="p-tag">Drama</span><span class="p-tag">Original series</span><span class="p-tag">Weekly uploads</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="section-tabs">
+    <div class="stab active">All titles</div>
+    <div class="stab">Series</div>
+    <div class="stab">Shorts</div>
+    <div class="stab">About</div>
+  </div>
+  <div class="grid" id="creatorGrid"></div>
+</div>
+
+<script>
+  const TITLES = [["Midnight Chapter — Ep. 4","12:04"],["The Loft: Season 1","08:41"],["After Hours (feat.)","24:18"],["Studio Sessions","15:37"],["Quiet Storm","19:50"],["The Rehearsal","28:15"]];
+  document.getElementById('creatorGrid').innerHTML = TITLES.map(([t,d]) => `
+    <a href="watch.html" class="card">
+      <div class="thumb"><div class="dur">${d}</div></div>
+      <div class="card-body"><div class="card-title">${t}</div><div class="card-meta">Studio Nine · ${(Math.random()*800+50).toFixed(0)}K views</div></div>
+    </a>`).join('');
+
+  document.querySelectorAll('.stab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.stab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+  }));
+</script>
+</body>
+</html>
